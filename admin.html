@@ -59,7 +59,7 @@ a{color:var(--brand)}
 <script>
 const REPO="stela-cosmetics/stela-cosmetics.github.io";
 const API="https://api.github.com/repos/"+REPO+"/contents/";
-const CATS=[["makeup","مكياج"],["skin","عناية بالبشرة"],["hair","عناية بالشعر"],["perfume","عطور"],["nails","أظافر"],["body","عناية بالجسم"],["tools","فراشي وأدوات"],["sets","أطقم وهدايا"]];
+const CATS=[["makeup","مكياج"],["skin","عناية بالبشرة"],["hair","عناية بالشعر"],["perfume","عطور"],["nails","أظافر"],["body","عناية بالجسم"],["tools","فراشي وأدوات"],["sets","أطقم وهدايا"],["flowers","ورد وباقات"],["acc","إكسسوارات نسائية"],["misc","منوّعات"]];
 const $=id=>document.getElementById(id);
 CATS.forEach(([k,n])=>{const o=document.createElement("option");o.value=k;o.textContent=n;$("cat").append(o)});
 let token="",items=[],editing=null,busy=false;
