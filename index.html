@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stela Cosmetics</title>
+<meta name="description" content="Stela Cosmetics: مكياج وعناية بالبشرة والشعر وعطور.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+/* Stela: وردي هادئ مع ذهبي، قوس ناعم فيه اسم المحل بخط سيريف، بطاقات طويلة بزوايا دائرية */
+:root{--bg:#fffaf8;--card:#fff;--ink:#3b1f27;--muted:#80646b;--line:#f1dede;--brand:#9b3d55;--brand-d:#6e2438;--soft:#fbeaea;--blush:#f6d5d5;--gold:#c9a24a;--red:#b3283f;color-scheme:light;
+--serif:'Cormorant Garamond',Georgia,serif;--display:'Amiri','Tajawal',serif;--body:'Tajawal',system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;direction:rtl;background:var(--bg);color:var(--ink);font:16px/1.75 var(--body)}
+img{max-width:100%}[hidden]{display:none!important}
+.wrap{max-width:1040px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.4;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 20px;text-decoration:none;color:var(--ink);display:inline-block;text-align:center}
+.primary{background:var(--brand);border-color:var(--brand);color:#fff!important;font-weight:700}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{background:radial-gradient(120% 80% at 50% 0,var(--blush),var(--bg) 70%);padding-block:26px 30px;text-align:center}
+.arch{width:min(250px,66vw);aspect-ratio:4/5;margin:0 auto 18px;border-radius:999px 999px 26px 26px;background:linear-gradient(170deg,#fff,var(--soft));border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:6px;display:grid;place-content:center;gap:2px}
+.word{font:600 clamp(54px,15vw,72px)/1 var(--serif);color:var(--brand-d);letter-spacing:.02em;direction:ltr}
+.sub{font:500 15px var(--serif);letter-spacing:.5em;color:var(--gold);padding-inline-start:.5em;direction:ltr}
+.hero h1{font-size:clamp(26px,6vw,40px);color:var(--brand-d)}
+.hero p{margin:8px auto 16px;max-width:44ch;color:var(--muted)}
+.hero .btn{margin-inline:4px;margin-bottom:8px}
+.badge{display:inline-block;background:var(--soft);color:var(--brand-d);border:1px solid var(--blush);border-radius:999px;padding:0 12px;font-weight:700;font-size:14px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:thin}
+.tabs button{white-space:nowrap;background:var(--soft);border-color:var(--soft)}
+.tabs [aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-block:18px 8px}
+.filters input,.filters select{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-width:0}
+.filters input{flex:1 1 220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px;display:flex;flex-direction:column;gap:5px;box-shadow:0 6px 18px #9b3d5511}
+.stage{aspect-ratio:4/5;display:grid;place-items:center;background:var(--soft);border-radius:999px 999px 14px 14px;position:relative;overflow:hidden}
+.stage img{width:100%;height:100%;object-fit:cover}
+.ph{font:700 17px var(--display);color:var(--brand);text-align:center;padding:8px}
+.card h3{font-size:17px;color:var(--brand-d)}
+.brandn{font:600 13px var(--serif);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);direction:ltr;text-align:right}
+.meta{font-size:13px;color:var(--muted)}
+.price{font:700 20px var(--display);margin-top:auto;font-variant-numeric:tabular-nums;color:var(--brand)}
+.syp{display:block;font:400 13px var(--body);color:var(--muted)}
+.was{font-size:14px;font-weight:400;color:#9b858b;margin-inline-end:8px}
+.card .btn{font-size:15px}
+.sharebtn{background:none;font-size:13px;padding:5px;border-color:transparent;color:var(--muted)}
+.soldtag,.offertag{position:absolute;bottom:10px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;color:#fff}
+.soldtag{inset-inline-start:10px;background:var(--ink)}.offertag{inset-inline-end:10px;background:var(--red)}
+.card.sold .stage img,.card.sold .ph{opacity:.35}.card.sold .btn.primary{background:#e6dcdd;border-color:#e6dcdd;color:#777!important;pointer-events:none}
+.card.flash{outline:3px solid var(--gold)}
+.empty{grid-column:1/-1;background:var(--card);border:1px dashed var(--blush);border-radius:22px;padding:28px 18px;text-align:center}
+.how{margin-block:34px;background:var(--soft);border-radius:24px;padding:20px}
+.how ol{margin:10px 0 0;padding-inline-start:22px}
+.wafab{position:fixed;inset-block-end:max(16px,env(safe-area-inset-bottom,0px));inset-inline-end:16px;z-index:20;background:#25d366;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;box-shadow:0 4px 14px #0004;text-decoration:none}
+#toast{position:fixed;inset-inline:16px;inset-block-end:84px;margin-inline:auto;max-width:420px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px;text-align:center;z-index:30}
+footer{background:var(--brand-d);color:#f0d9de;padding-block:26px;font-size:15px}
+footer .wrap{display:grid;gap:4px}
+footer a{color:#fff}.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.fw{font:600 24px var(--serif);letter-spacing:.06em;direction:ltr;text-align:right}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="arch" role="img" aria-label="Stela Cosmetics"><span class="word">Stela</span><span class="sub">COSMETICS</span></div>
+  <h1>جمالك يبدأ من هون</h1>
+  <p>مكياج، عناية بالبشرة والشعر، وعطور. <span class="badge" id="open" hidden></span></p>
+  <a class="btn primary" id="heroWa" data-wa="مرحباً Stela Cosmetics، بدي أستفسر عن منتج." hidden>راسلينا على واتساب</a>
+  <a class="btn" id="heroMap" target="_blank" rel="noopener" hidden>موقع المحل</a>
+</div></header>
+
+<nav aria-label="الأقسام"><div class="wrap tabs" id="tabs"></div></nav>
+
+<main class="wrap">
+  <div class="filters">
+    <input id="q" type="search" placeholder="ابحثي عن منتج" aria-label="بحث">
+    <select id="brand" aria-label="الماركة"><option value="">كل الماركات</option></select>
+    <select id="sort" aria-label="الترتيب"><option value="">الأحدث أولاً</option><option value="up">الأرخص أولاً</option><option value="down">الأغلى أولاً</option></select>
+  </div>
+  <div class="grid" id="grid"></div>
+  <section class="how" aria-label="كيف تطلبين">
+    <h2>كيف تطلبين؟</h2>
+    <ol><li>اختاري المنتج واضغطي "اطلبي".</li><li>بتنفتح رسالة جاهزة بتفاصيل المنتج وسعره.</li><li>ابعتيها للمحل وبنرد عليكِ ونأكد التوفر.</li></ol>
+  </section>
+</main>
+
+<a class="wafab" id="fab" data-wa="مرحباً Stela Cosmetics، بدي أستفسر عن شي." hidden>واتساب</a>
+<div id="toast" role="status" hidden></div>
+<footer><div class="wrap">
+  <div class="fw">Stela Cosmetics</div>
+  <div id="hoursLine" hidden></div>
+  <div id="phoneLine" hidden>للتواصل: <a class="ltr" id="phoneLink" data-wa="مرحباً Stela Cosmetics"></a></div>
+  <div id="instaLine" hidden>انستغرام: <a class="ltr" id="instaLink" target="_blank" rel="noopener"></a></div>
+  <div id="mapLine" hidden><a id="mapLink" target="_blank" rel="noopener">العنوان على خرائط Google</a></div>
+  <div><a href="admin.html">دخول المدير</a></div>
+</div></footer>
+
+<script>
+// عدّل هون: الواتساب مع رمز البلد بدون + (مثال 963XXXXXXXXX)، الرقم للعرض، رابط الخريطة، الدوام (ساعة الفتح والإغلاق 0-24)، حساب انستغرام. اللي بيضل فاضي ما بيظهر
+const PHONE="",PHONE_SHOW="",MAP="",INSTA="",OPEN_H=0,CLOSE_H=0,HOURS_TEXT="";
+const CATS=[["makeup","مكياج"],["skin","عناية بالبشرة"],["hair","عناية بالشعر"],["perfume","عطور"],["nails","أظافر"],["body","عناية بالجسم"],["tools","فراشي وأدوات"],["sets","أطقم وهدايا"]];
+const TABS=[["","الكل"],["offer","عروض"],...CATS];
+const CN=Object.fromEntries(CATS);
+const $=id=>document.getElementById(id);
+let RATE=0,ITEMS=[],cat="",state="loading";
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
+function wa(a,text){
+  if(PHONE){a.href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(text);a.target="_blank";a.rel="noopener";return}
+  a.removeAttribute("href");a.setAttribute("role","button");a.tabIndex=0;
+  const go=async()=>{try{await navigator.clipboard.writeText(text);toast("اننسخ طلبك. ابعتيه للمحل برسالة.")}catch(e){prompt("انسخي طلبك وابعتيه للمحل",text)}};
+  a.onclick=go;a.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}}
+const orderText=i=>"طلب جديد من موقع Stela Cosmetics\nالمنتج: "+i.name+(i.brand?" ("+i.brand+")":"")+(i.info?"\nالتفاصيل: "+i.info:"")+"\nالسعر: "+i.price+"$";
+async function share(i,btn){const url=location.origin+location.pathname+"#p-"+i.id,text=i.name+" - "+i.price+"$ من Stela Cosmetics";
+  try{if(navigator.share){await navigator.share({title:i.name,text,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text+"\n"+url);btn.textContent="اننسخ الرابط ✓"}catch(e){prompt("انسخي الرابط",url)}
+  setTimeout(()=>btn.textContent="شاركي المنتج",2000)}
+function render(){
+  const q=$("q").value.trim().toLowerCase(),b=$("brand").value,s=$("sort").value;
+  const list=ITEMS.filter(i=>(!cat||(cat==="offer"?i.was>i.price:i.cat===cat))&&(!b||i.brand===b)&&[i.name,i.brand,i.info].join(" ").toLowerCase().includes(q));
+  if(s)list.sort((x,y)=>s==="up"?x.price-y.price:y.price-x.price);
+  $("grid").replaceChildren(...list.map(i=>{
+    const c=el("article","card"),st=el("div","stage");c.id="p-"+i.id;
+    if(i.img){const im=el("img");im.src=i.img;im.alt=i.name;im.loading="lazy";st.append(im)}else st.append(el("div","ph",CN[i.cat]||"منتج"));
+    c.append(st);if(i.brand)c.append(el("div","brandn",i.brand));c.append(el("h3","",i.name));
+    if(i.info)c.append(el("div","meta",i.info));
+    const a=el("a","btn primary","اطلبي");wa(a,orderText(i));
+    if(i.sold){c.classList.add("sold");st.append(el("span","soldtag","نفد"));a.onclick=null;a.removeAttribute("href");a.textContent="نفد"}
+    const pr=el("div","price",i.price+" $");
+    if(RATE>0){const v=i.price*RATE,stp=v>=1e5?1000:v>=1e4?500:v>=1e3?50:5;pr.append(el("small","syp","≈ "+new Intl.NumberFormat("en-US").format(Math.round(v/stp)*stp)+" ل.س جديدة"))}
+    if(i.was>i.price){pr.prepend(el("s","was",i.was+" $"));st.append(el("span","offertag","-"+Math.round((1-i.price/i.was)*100)+"%"))}
+    const sh=el("button","sharebtn","شاركي المنتج");sh.type="button";sh.onclick=()=>share(i,sh);
+    c.append(pr,a,sh);return c}));
+  if(!list.length)$("grid").append(el("p","empty",
+    state==="loading"?"عم نحمّل المنتجات…":
+    state==="error"?"ما قدرنا نحمّل المنتجات. حدّثي الصفحة.":
+    ITEMS.length?"ما في شي بهالخانة حالياً. جرّبي خانة أو كلمة تانية.":"المنتجات رح تنضاف قريباً."));
+}
+function setCat(k){cat=k;[...$("tabs").children].forEach(t=>t.setAttribute("aria-pressed",t.dataset.k===k));render()}
+TABS.forEach(([k,n])=>{const t=el("button","",n);t.dataset.k=k;t.onclick=()=>{setCat(k);$("q").scrollIntoView({block:"center"})};$("tabs").append(t)});
+if(PHONE){["heroWa","fab"].forEach(i=>$(i).hidden=false);if(PHONE_SHOW){$("phoneLine").hidden=false;$("phoneLink").textContent=PHONE_SHOW}}
+if(MAP){$("heroMap").href=MAP;$("heroMap").hidden=false;$("mapLink").href=MAP;$("mapLine").hidden=false}
+if(INSTA){$("instaLink").href="https://instagram.com/"+INSTA;$("instaLink").textContent="@"+INSTA;$("instaLine").hidden=false}
+if(HOURS_TEXT){$("hoursLine").textContent="الدوام: "+HOURS_TEXT;$("hoursLine").hidden=false}
+document.querySelectorAll("[data-wa]").forEach(a=>wa(a,a.dataset.wa));
+["q","brand","sort"].forEach(i=>$(i).addEventListener("input",render));
+setCat("");
+function clock(){if(!OPEN_H&&!CLOSE_H)return;const h=Number(new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:"Asia/Damascus"}).format(new Date()));$("open").hidden=false;$("open").textContent=(OPEN_H<CLOSE_H?h>=OPEN_H&&h<CLOSE_H:h>=OPEN_H||h<CLOSE_H)?"مفتوح هلأ":"مسكّر هلأ"}
+clock();setInterval(clock,60000);
+fetch("settings.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(s=>{RATE=Number(s.rate)||0;if(RATE>5000)RATE/=100;if(ITEMS.length)render()}).catch(()=>{});
+fetch("products.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  ITEMS=d;state="ok";new Set(d.map(i=>i.brand).filter(Boolean)).forEach(b=>$("brand").append(el("option","",b)));render();
+  if(location.hash.startsWith("#p-")){const c=document.getElementById(location.hash.slice(1));if(c){c.scrollIntoView({block:"center"});c.classList.add("flash")}}
+}).catch(()=>{state="error";render()});
+</script>
+</body>
+</html>

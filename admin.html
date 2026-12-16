@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إدارة Stela Cosmetics</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#fffaf8;--card:#fff;--ink:#3b1f27;--muted:#80646b;--line:#f1dede;--brand:#9b3d55;color-scheme:light;--display:'Amiri','Tajawal',system-ui,sans-serif;--body:'Tajawal',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;direction:rtl;background:var(--bg);color:var(--ink);font:16px/1.7 var(--body)}
+[hidden]{display:none!important}img{max-width:100%}
+.wrap{max-width:560px;margin-inline:auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+h1,h2{font-family:var(--display);margin:0;line-height:1.4}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px}
+.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+:focus-visible{outline:3px solid #e7b04a;outline-offset:2px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+form{display:grid;gap:8px}label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-width:0;color:var(--ink)}
+.note{color:var(--muted);font-size:14px;margin:4px 0}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.item>span:first-child{min-width:0;overflow-wrap:anywhere}.row{display:flex;flex-wrap:wrap;gap:6px}
+a{color:var(--brand)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>إدارة Stela Cosmetics</h1>
+  <section class="box" id="login">
+    <form id="loginForm"><label>مفتاح الدخول<input id="token" type="password" required autocomplete="off"></label><button class="primary">دخول</button></form>
+    <p class="note" id="loginErr" role="alert"></p>
+  </section>
+  <section id="panel" hidden>
+    <form id="form" class="box">
+      <h2 id="formTitle">إضافة منتج</h2>
+      <label>القسم<select id="cat"></select></label>
+      <label>الاسم<input id="name" required></label>
+      <label>الماركة<input id="brandIn"></label>
+      <label>تفاصيل (الدرجة، الحجم، النوع...)<input id="info"></label>
+      <label>السعر بالدولار<input id="price" type="number" min="0" step="any" required></label>
+      <label>السعر قبل الخصم (اختياري، إذا فيه عرض)<input id="was" type="number" min="0" step="any"></label>
+      <label>صورة (اختياري)<input id="photo" type="file" accept="image/*"></label>
+      <button class="primary" id="save">حفظ المنتج</button>
+      <button type="button" id="cancel" hidden>إلغاء التعديل</button>
+    </form>
+    <div style="position:sticky;bottom:0;background:var(--bg)"><p class="note" id="status" role="status"></p><p class="note" id="err" role="alert" style="color:#b3283f;font-weight:700"></p></div>
+    <div id="list" style="margin-top:14px"></div>
+    <form id="rateForm" class="box">
+      <h2>سعر الصرف</h2>
+      <label>سعر الدولار بسعر السوق بالليرة الجديدة، مثلاً 159. لو كتبته بالقديمة مثل 15900 بيتحول لحاله. اتركه فاضي لإخفاء سعر الليرة.<input id="rate" type="number" min="0" step="any"></label>
+      <button class="primary">حفظ السعر</button>
+    </form>
+    <p><button id="logout">تسجيل خروج</button></p>
+  </section>
+  <p><a href="./">رجوع للموقع</a></p>
+</main>
+<script>
+const REPO="stela-cosmetics/stela-cosmetics.github.io";
+const API="https://api.github.com/repos/"+REPO+"/contents/";
+const CATS=[["makeup","مكياج"],["skin","عناية بالبشرة"],["hair","عناية بالشعر"],["perfume","عطور"],["nails","أظافر"],["body","عناية بالجسم"],["tools","فراشي وأدوات"],["sets","أطقم وهدايا"]];
+const $=id=>document.getElementById(id);
+CATS.forEach(([k,n])=>{const o=document.createElement("option");o.value=k;o.textContent=n;$("cat").append(o)});
+let token="",items=[],editing=null,busy=false;
+try{token=localStorage.getItem("stelaToken")||""}catch(e){}
+async function gh(path,opt){
+  const r=await fetch(API+path,{...opt,cache:"no-store",headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"}});
+  if(r.status===404&&!opt)return null;
+  if(!r.ok)throw new Error(r.status===401?"مفتاح الدخول غلط أو منتهي.":r.status===403||r.status===404?"المفتاح ما عنده صلاحية التعديل.":"ما زبط الحفظ (رمز "+r.status+"). جرّب مرة تانية.");
+  return r.json();
+}
+const enc=s=>{let b="";new TextEncoder().encode(s).forEach(x=>b+=String.fromCharCode(x));return btoa(b)};
+const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+async function read(file="products.json"){const f=await gh(file);return f?{sha:f.sha,list:JSON.parse(dec(f.content)||"[]")}:{list:[]}}
+// يقرأ أحدث نسخة قبل كل تعديل حتى ما تنمسح تغييرات من جهاز تاني
+async function change(fn,msg){const f=await read(),list=fn(f.list);
+  await gh("products.json",{method:"PUT",body:JSON.stringify({message:msg,sha:f.sha,content:enc(JSON.stringify(list,null,1))})});items=list;draw()}
+async function shrink(file){const im=await createImageBitmap(file).catch(()=>{throw new Error("ما قدرنا نقرا الصورة. جرّب صورة JPG أو PNG، أو خود سكرين شوت إلها.")}),k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",.82).split(",")[1]}
+async function removeImg(path){if(!path)return;try{const f=await gh(path);if(f)await gh(path,{method:"DELETE",body:JSON.stringify({message:"Delete image",sha:f.sha})})}catch(e){}}
+function reset(){editing=null;$("form").reset();$("formTitle").textContent="إضافة منتج";$("cancel").hidden=true}
+async function run(job,done){if(busy)return;busy=true;$("err").textContent="";$("status").textContent="عم نحفظ…";
+  try{await job();$("status").textContent=done+" بيظهر بالموقع بعد دقيقة أو دقيقتين."}
+  catch(e){$("status").textContent="";$("err").textContent=e.message}busy=false}
+async function open_(){$("loginErr").textContent="";
+  try{items=(await read()).list;$("login").hidden=true;$("panel").hidden=false;draw();loadRate();try{localStorage.setItem("stelaToken",token)}catch(e){}}
+  catch(e){$("loginErr").textContent=e.message}}
+$("loginForm").onsubmit=e=>{e.preventDefault();token=$("token").value.trim();open_()};
+const CN=Object.fromEntries(CATS);
+function draw(){
+  $("list").replaceChildren(...items.map(i=>{
+    const row=document.createElement("div");row.className="item";
+    const t=document.createElement("span");t.textContent=i.name+" - "+i.price+"$"+(i.was?" (عرض)":"")+(i.sold?" (نفد)":"")+" · "+(CN[i.cat]||"");
+    const btns=document.createElement("span");btns.className="row";
+    const ed=document.createElement("button");ed.textContent="تعديل";
+    ed.onclick=()=>{editing=i;$("cat").value=i.cat;$("name").value=i.name;$("brandIn").value=i.brand||"";$("info").value=i.info||"";$("price").value=i.price;$("was").value=i.was||"";$("photo").value="";$("formTitle").textContent="تعديل منتج";$("cancel").hidden=false;$("form").scrollIntoView()};
+    const sd=document.createElement("button");sd.textContent=i.sold?"رجّعه متوفر":"نفد";
+    sd.onclick=()=>run(()=>change(l=>l.map(x=>{if(x.id!==i.id)return x;const y={...x};if(y.sold)delete y.sold;else y.sold=true;return y}),"Toggle sold"),"تحدّثت حالة المنتج.");
+    const del=document.createElement("button");del.textContent="حذف";
+    del.onclick=()=>{if(del.textContent==="حذف"){del.textContent="متأكد؟ احذف";return}
+      run(async()=>{await change(l=>l.filter(x=>x.id!==i.id),"Remove product");await removeImg(i.img);if(editing&&editing.id===i.id)reset()},"انحذف المنتج.")};
+    btns.append(ed,sd,del);row.append(t,btns);return row}));
+}
+async function loadRate(){try{const f=await gh("settings.json");if(f)$("rate").value=JSON.parse(dec(f.content)).rate||""}catch(e){}}
+$("rateForm").onsubmit=e=>{e.preventDefault();run(async()=>{const f=await gh("settings.json");
+  await gh("settings.json",{method:"PUT",body:JSON.stringify({message:"Update rate",sha:f?f.sha:undefined,content:enc(JSON.stringify({rate:Number($("rate").value)||0}))})})},"انحفظ سعر الصرف.")};
+$("form").onsubmit=e=>{e.preventDefault();const old=editing;run(async()=>{
+  const id=old?old.id:Date.now().toString(36),file=$("photo").files[0];
+  const p={id,cat:$("cat").value,name:$("name").value.trim(),info:$("info").value.trim(),price:Number($("price").value),img:old?old.img:""};
+  p.brand=$("brandIn").value.trim();if(!p.brand)delete p.brand;if(old&&old.sold)p.sold=true;if(Number($("was").value)>p.price)p.was=Number($("was").value);
+  if(file){p.img="images/"+id+"-"+Date.now().toString(36)+".jpg";
+    await gh(p.img,{method:"PUT",body:JSON.stringify({message:"Add image",content:await shrink(file)})})}
+  await change(l=>old?l.map(x=>x.id===id?p:x):[p,...l],old?"Edit product":"Add product");
+  if(file&&old)await removeImg(old.img);reset()},"انحفظ المنتج.")};
+$("cancel").onclick=reset;
+$("logout").onclick=()=>{try{localStorage.removeItem("stelaToken")}catch(e){}location.reload()};
+if(token)open_();
+</script>
+</body>
+</html>
