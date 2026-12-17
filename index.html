@@ -56,6 +56,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .empty{grid-column:1/-1;background:var(--card);border:1px dashed var(--blush);border-radius:22px;padding:28px 18px;text-align:center}
 .how{margin-block:34px;background:var(--soft);border-radius:24px;padding:20px}
 .how ol{margin:10px 0 0;padding-inline-start:22px}
+#trackForm{display:grid;gap:8px;max-width:420px}#trackForm input{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-width:0}
+.note{color:var(--muted);font-size:14px;margin:4px 0}
 .wafab{position:fixed;inset-block-end:max(16px,env(safe-area-inset-bottom,0px));inset-inline-end:16px;z-index:20;background:#25d366;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;box-shadow:0 4px 14px #0004;text-decoration:none}
 #toast{position:fixed;inset-inline:16px;inset-block-end:84px;margin-inline:auto;max-width:420px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px;text-align:center;z-index:30}
 footer{background:var(--brand-d);color:#f0d9de;padding-block:26px;font-size:15px}
@@ -83,6 +85,16 @@ footer a{color:#fff}.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block
     <select id="sort" aria-label="الترتيب"><option value="">الأحدث أولاً</option><option value="up">الأرخص أولاً</option><option value="down">الأغلى أولاً</option></select>
   </div>
   <div class="grid" id="grid"></div>
+  <section class="how" id="track" aria-label="تتبّع الطلب">
+    <h2>تتبّعي طلبك</h2>
+    <p class="note">اكتبي رقم الفاتورة اللي أخدتيها من المحل ورقم هاتفك، وشوفي إذا طلبك جاهز.</p>
+    <form id="trackForm" onsubmit="return false">
+      <input id="tInv" placeholder="رقم الفاتورة" aria-label="رقم الفاتورة" autocomplete="off">
+      <input id="tPhone" placeholder="رقم هاتفك" aria-label="رقم الهاتف" inputmode="tel" autocomplete="off">
+      <button type="button" class="btn primary" id="tBtn">اعرفي حالة طلبك</button>
+      <p class="note" id="tRes" role="status"></p>
+    </form>
+  </section>
   <section class="how" aria-label="كيف تطلبين">
     <h2>كيف تطلبين؟</h2>
     <ol><li>اختاري المنتج واضغطي "اطلبي".</li><li>بتنفتح رسالة جاهزة بتفاصيل المنتج وسعره.</li><li>ابعتيها للمحل وبنرد عليكِ ونأكد التوفر.</li></ol>
@@ -152,6 +164,21 @@ document.querySelectorAll("[data-wa]").forEach(a=>wa(a,a.dataset.wa));
 setCat("");
 function clock(){if(!OPEN_H&&!CLOSE_H)return;const [hh,mm]=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"Asia/Damascus"}).format(new Date()).split(":").map(Number),h=hh+mm/60;$("open").hidden=false;$("open").textContent=(OPEN_H<CLOSE_H?h>=OPEN_H&&h<CLOSE_H:h>=OPEN_H||h<CLOSE_H)?"مفتوح هلأ":"مسكّر هلأ"}
 clock();setInterval(clock,60000);
+const ND=s=>String(s).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
+async function trackKey(inv,ph){const i=ND(inv).replace(/\s+/g,"").toUpperCase(),p=ND(ph).replace(/\D/g,"").slice(-9);
+  const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(i+"|"+p),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",iterations:100000,salt:new TextEncoder().encode("stela-cosmetics-track-v1")},k,128);
+  return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const ST={received:"تم استلام طلبك",preparing:"طلبك عم يتجهّز",ready:"طلبك جاهز للاستلام",done:"تم تسليم الطلب"};
+async function track(){const r=$("tRes");
+  if(!$("tInv").value.trim()||ND($("tPhone").value).replace(/\D/g,"").length<9){r.textContent="اكتبي رقم الفاتورة ورقم هاتفك كامل.";return}
+  r.textContent="عم نبحث…";
+  try{const [k,d]=await Promise.all([trackKey($("tInv").value,$("tPhone").value),fetch("orders.json?t="+Date.now(),{cache:"no-store"}).then(x=>{if(!x.ok)throw 0;return x.json()})]);
+    const f=d.find(x=>x.k===k);
+    r.textContent=f?ST[f.status||"received"]+(f.updated?" — آخر تحديث "+f.updated:""):"ما لقينا طلب بهالمعلومات. تأكدي من رقم الفاتورة ورقم الهاتف."}
+  catch(e){r.textContent="ما قدرنا نتحقق هلأ. جرّبي مرة ثانية."}}
+$("tBtn").onclick=track;
+
 fetch("settings.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(s=>{RATE=Number(s.rate)||0;if(RATE>5000)RATE/=100;if(ITEMS.length)render()}).catch(()=>{});
 fetch("products.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   ITEMS=d;state="ok";new Set(d.map(i=>i.brand).filter(Boolean)).forEach(b=>$("brand").append(el("option","",b)));render();

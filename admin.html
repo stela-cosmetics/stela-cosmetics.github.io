@@ -47,6 +47,16 @@ a{color:var(--brand)}
     </form>
     <div style="position:sticky;bottom:0;background:var(--bg)"><p class="note" id="status" role="status"></p><p class="note" id="err" role="alert" style="color:#b3283f;font-weight:700"></p></div>
     <div id="list" style="margin-top:14px"></div>
+    <form id="oForm" class="box">
+      <h2>طلب جديد للتتبّع</h2>
+      <label>رقم الفاتورة<input id="oInv" required autocomplete="off"></label>
+      <label>رقم هاتف الزبونة<input id="oPhone" required inputmode="tel" autocomplete="off"></label>
+      <label>وصف الطلب (اختياري)<input id="oItem"></label>
+      <label>الحالة<select id="oStatus"><option value="received">تم الاستلام</option><option value="preparing" selected>عم يتجهّز</option><option value="ready">جاهز للاستلام</option><option value="done">تم التسليم</option></select></label>
+      <p class="note">رقم الهاتف ما بينحفظ بالموقع، بينحفظ بس بصمة مشفّرة منه. رقم الفاتورة بيبين بالمستودع العام. إذا كتبتي نفس الفاتورة والرقم مرة ثانية بتتحدّث الحالة.</p>
+      <button class="primary">حفظ الطلب</button>
+    </form>
+    <div id="oList" style="margin-top:14px"></div>
     <form id="rateForm" class="box">
       <h2>سعر الصرف</h2>
       <label>سعر الدولار بسعر السوق بالليرة الجديدة، مثلاً 159. لو كتبته بالقديمة مثل 15900 بيتحول لحاله. اتركه فاضي لإخفاء سعر الليرة.<input id="rate" type="number" min="0" step="any"></label>
@@ -85,7 +95,7 @@ async function run(job,done){if(busy)return;busy=true;$("err").textContent="";$(
   try{await job();$("status").textContent=done+" بيظهر بالموقع بعد دقيقة أو دقيقتين."}
   catch(e){$("status").textContent="";$("err").textContent=e.message}busy=false}
 async function open_(){$("loginErr").textContent="";
-  try{items=(await read()).list;$("login").hidden=true;$("panel").hidden=false;draw();loadRate();try{localStorage.setItem("stelaToken",token)}catch(e){}}
+  try{items=(await read()).list;$("login").hidden=true;$("panel").hidden=false;draw();loadRate();loadOrders();try{localStorage.setItem("stelaToken",token)}catch(e){}}
   catch(e){$("loginErr").textContent=e.message}}
 $("loginForm").onsubmit=e=>{e.preventDefault();token=$("token").value.trim();open_()};
 const CN=Object.fromEntries(CATS);
@@ -103,6 +113,33 @@ function draw(){
       run(async()=>{await change(l=>l.filter(x=>x.id!==i.id),"Remove product");await removeImg(i.img);if(editing&&editing.id===i.id)reset()},"انحذف المنتج.")};
     btns.append(ed,sd,del);row.append(t,btns);return row}));
 }
+const ND=s=>String(s).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
+async function trackKey(inv,ph){const i=ND(inv).replace(/\s+/g,"").toUpperCase(),p=ND(ph).replace(/\D/g,"").slice(-9);
+  const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(i+"|"+p),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",iterations:100000,salt:new TextEncoder().encode("stela-cosmetics-track-v1")},k,128);
+  return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const OS={received:"تم الاستلام",preparing:"عم يتجهّز",ready:"جاهز للاستلام",done:"تم التسليم"};
+let orders=[];
+const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Damascus"}).format(new Date());
+function drawOrders(){
+  $("oList").replaceChildren(...orders.filter(r=>r.k).map(r=>{
+    const row=document.createElement("div");row.className="item";
+    const t=document.createElement("span");t.textContent="فاتورة "+r.inv+(r.item?"، "+r.item:"");
+    const btns=document.createElement("span");btns.className="row";
+    const sel=document.createElement("select");for(const k in OS){const o=document.createElement("option");o.value=k;o.textContent=OS[k];sel.append(o)}sel.value=r.status;
+    sel.onchange=()=>run(()=>changeOrders(l=>l.map(x=>x.id===r.id?{...x,status:sel.value,updated:today()}:x)),"تحدّثت حالة الطلب.");
+    const del=document.createElement("button");del.textContent="شيل";
+    del.onclick=()=>{if(del.textContent==="شيل"){del.textContent="متأكدة؟ شيله";return}run(()=>changeOrders(l=>l.filter(x=>x.id!==r.id)),"انشال الطلب من القائمة.")};
+    btns.append(sel,del);row.append(t,btns);return row}));
+}
+async function changeOrders(fn){const f=await read("orders.json"),list=fn(f.list);
+  await gh("orders.json",{method:"PUT",body:JSON.stringify({message:"Update orders",sha:f.sha,content:enc(JSON.stringify(list,null,1))})});orders=list;drawOrders()}
+async function loadOrders(){try{orders=(await read("orders.json")).list;drawOrders()}catch(e){}}
+$("oForm").onsubmit=e=>{e.preventDefault();run(async()=>{
+  const inv=ND($("oInv").value).replace(/\s+/g,"").toUpperCase();
+  if(ND($("oPhone").value).replace(/\D/g,"").length<9)throw new Error("رقم الهاتف ناقص.");
+  const k=await trackKey(inv,$("oPhone").value),r={id:Date.now().toString(36),inv,k,item:$("oItem").value.trim(),status:$("oStatus").value,updated:today()};
+  await changeOrders(l=>[r,...l.filter(x=>x.k!==k)]);$("oForm").reset()},"انحفظ الطلب.")};
 async function loadRate(){try{const f=await gh("settings.json");if(f)$("rate").value=JSON.parse(dec(f.content)).rate||""}catch(e){}}
 $("rateForm").onsubmit=e=>{e.preventDefault();run(async()=>{const f=await gh("settings.json");
   await gh("settings.json",{method:"PUT",body:JSON.stringify({message:"Update rate",sha:f?f.sha:undefined,content:enc(JSON.stringify({rate:Number($("rate").value)||0}))})})},"انحفظ سعر الصرف.")};
