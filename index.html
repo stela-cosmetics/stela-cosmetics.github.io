@@ -162,7 +162,7 @@ if(HOURS_TEXT){$("hoursLine").textContent="الدوام: "+HOURS_TEXT;$("hoursLi
 document.querySelectorAll("[data-wa]").forEach(a=>wa(a,a.dataset.wa));
 ["q","brand","sort"].forEach(i=>$(i).addEventListener("input",render));
 setCat("");
-function clock(){if(!OPEN_H&&!CLOSE_H)return;const [hh,mm]=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"Asia/Damascus"}).format(new Date()).split(":").map(Number),h=hh+mm/60;$("open").hidden=false;$("open").textContent=(OPEN_H<CLOSE_H?h>=OPEN_H&&h<CLOSE_H:h>=OPEN_H||h<CLOSE_H)?"مفتوح هلأ":"مسكّر هلأ"}
+function clock(){if(!OPEN_H&&!CLOSE_H)return;const [hh,mm]=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"Asia/Damascus"}).format(new Date()).split(":").map(Number),h=hh+mm/60;$("open").hidden=false;$("open").textContent=(OPEN_H<CLOSE_H?h>=OPEN_H&&h<CLOSE_H:h>=OPEN_H||h<CLOSE_H)?"فاتح هلق":"مسكّر هلق"}
 clock();setInterval(clock,60000);
 const ND=s=>String(s).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
 async function trackKey(inv,ph){const i=ND(inv).replace(/\s+/g,"").toUpperCase(),p=ND(ph).replace(/\D/g,"").slice(-9);
